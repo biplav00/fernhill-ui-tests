@@ -1,8 +1,10 @@
 {
   "name": "fernhill-ui-tests",
   "private": true,
+  "dependencies": {
+    "@playwright/test": "^1.66.1"
+  },
   "devDependencies": {
-    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@typescript-eslint/parser": "^8.77.0",
     "eslint": "^10.17.0",

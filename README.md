@@ -27,6 +27,19 @@ To test a shop at another address, set `BASE_URL`.
 
 Each test creates its own user through the shop's Lab API. These users stay until the Lab is reset, so only run the tests against a practice copy of the shop.
 
+## Test levels
+
+Each `test.describe` has a tag for its shop area, such as `@auth`. P0 titles end with `@smoke`, P1 titles with `@regression`, and P2 titles have no tag.
+
+| Level | Tests | Runs in CI |
+|---|---|---|
+| Smoke | `@smoke` (P0) | Every pull request, plus the tests the change can affect |
+| Sanity | `@smoke` and the chosen areas, such as `@auth` | By hand, or when called with a list of areas |
+| Regression | `@smoke` and `@regression` (P0 and P1) | Every merge to `main` |
+| Full | Every test, including untagged P2 tests | Nightly, against the newest shop code |
+
+To start any level by hand, open Actions > UI tests > Run workflow. CI adds a machine for every 100 tests, up to 8.
+
 ## Layout
 
 | Folder | Contents |

@@ -1,40 +1,65 @@
 name: UI tests
 
-# Pull requests here run the smoke tests against a fixed shop release.
-# With a shop-ref (from the shop's release pull request, or by hand) every test runs against that version.
+# Pull request: smoke tests, plus every test the change can affect.
+# Merge to main: regression. Nightly: every test against the shop's newest code.
+# The shop's repo and manual runs choose their own suite.
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '30 20 * * *' # UTC
   workflow_call:
     inputs:
+      suite:
+        description: smoke, sanity, regression or full
+        type: string
+        required: true
+      areas:
+        description: Areas for the sanity suite, such as auth,checkout
+        type: string
+        default: ''
       shop-ref:
         description: Shop tag, branch or commit to test
         type: string
         required: true
   workflow_dispatch:
     inputs:
+      suite:
+        type: choice
+        options: [smoke, sanity, regression, full]
+        default: full
+      areas:
+        description: Areas for the sanity suite, such as auth,checkout
+        type: string
+        default: ''
       shop-ref:
         description: Shop tag, branch or commit to test
         type: string
-        required: true
+        default: v1.2.0
 
 concurrency:
-  group: ui-tests-${{ github.ref }}
-  cancel-in-progress: true
+  group: ui-tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
-  ui-tests:
-    name: UI tests
+  plan:
+    name: Lint, types and test selection
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      grep: ${{ steps.pick.outputs.grep }}
+      shards: ${{ steps.pick.outputs.shards }}
     steps:
       # Named because a run called from the shop's repo would check out the shop here.
       - uses: actions/checkout@v7
         with:
           repository: biplav00/fernhill-ui-tests
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -42,26 +67,87 @@ jobs:
       - run: npm ci
       - run: npx eslint tests src
       - run: npx tsc
+      - id: pick
+        env:
+          # Inputs come first: in a called run, the event is the shop's.
+          SUITE: ${{ inputs.suite || (github.event_name == 'pull_request' && 'changed') || (github.event_name == 'push' && 'regression') || 'full' }}
+          AREAS: ${{ inputs.areas }}
+        run: .github/scripts/pick-tests.sh "$SUITE" "$AREAS" >> "$GITHUB_OUTPUT"
 
-      # After the type check, because tsc would also check the shop's files.
+  test:
+    name: Tests (${{ matrix.shard }} of ${{ strategy.job-total }})
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: biplav00/fernhill-ui-tests
       - uses: actions/checkout@v7
         with:
           repository: biplav00/testsite
-          ref: ${{ inputs.shop-ref || 'v1.2.0' }}
+          ref: ${{ inputs.shop-ref || (github.event_name == 'schedule' && 'main') || 'v1.2.0' }}
           path: shop
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
       - run: docker compose up --build --wait
         working-directory: shop
-
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test ${{ !inputs.shop-ref && '--grep @smoke' || '' }}
-
+      - env:
+          GREP: ${{ needs.plan.outputs.grep }}
+        run: npx playwright test --grep "$GREP" --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=blob,list
       - if: failure()
         run: docker compose logs
         working-directory: shop
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report/
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # One check with a fixed name to require on main, however many machines ran.
+  result:
+    name: UI tests
+    needs: [plan, test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: ${{ needs.plan.result != 'success' || needs.test.result != 'success' }}
+        run: exit 1
+      - if: always()
+        uses: actions/checkout@v7
+        with:
+          repository: biplav00/fernhill-ui-tests
+      - if: always()
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - if: always()
+        run: npm ci
+      - if: always()
+        uses: actions/download-artifact@v8
+        with:
+          pattern: blob-report-*
+          path: blob-reports
+          merge-multiple: true
+      - if: ${{ always() && hashFiles('blob-reports/*.zip') != '' }}
+        run: npx playwright merge-reports --reporter=html blob-reports
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
           name: playwright-report
           path: playwright-report/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14

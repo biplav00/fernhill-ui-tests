@@ -6,6 +6,14 @@ export const loginMessages = {
   tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
 };
 
+export const pretendIdMessages = {
+  otherBrowser: 'The sign-in did not start in this browser. Try again.',
+  cancelled: 'Sign-in was cancelled.',
+  noValidAnswer: 'The sign-in service gave no valid answer. Try again.',
+  emailNotVerified: "Your email address is not verified there, so we can't use it.",
+  twoFactor: 'This account uses two-factor login. Log in with your password.',
+};
+
 export const resetMessages = {
   linkSent: 'If that address has an account, we sent it a link.',
   invalidLink: 'This link has expired or was already used.',

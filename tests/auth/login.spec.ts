@@ -5,7 +5,7 @@ import { totp, wrongTotp } from '@utils/totp';
 
 const WRONG_PASSWORD = 'Wrong-password-1';
 
-test.describe('Login', () => {
+test.describe('Login', { tag: '@auth' }, () => {
   test('TC-001 user can log in with valid credentials @smoke', async ({ page, loginPage, header, user }) => {
     await loginPage.goto();
 

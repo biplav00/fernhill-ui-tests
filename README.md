@@ -28,6 +28,18 @@ To test a shop at another address, set `BASE_URL`.
 
 Each test creates its own user through the shop's Lab API. These users stay until the Lab is reset, so only run the tests against a practice copy of the shop.
 
+## Run with Docker
+
+Every merge to `main` publishes the tests and their browser as `ghcr.io/biplav00/fernhill-ui-tests`, tagged `latest` and with the commit. On Linux, with the shop running:
+
+```
+docker run --rm --network host --ipc=host \
+  -v "$PWD/playwright-report:/tests/playwright-report" \
+  ghcr.io/biplav00/fernhill-ui-tests --grep @smoke
+```
+
+Anything after the image name goes to `npx playwright test`. The image is built for amd64 only.
+
 ## Test levels
 
 Each `test.describe` has a tag for its shop area, such as `@auth`. P0 titles end with `@smoke`, P1 titles with `@regression`, and P2 titles have no tag.

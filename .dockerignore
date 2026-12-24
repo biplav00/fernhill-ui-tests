@@ -1,0 +1,10 @@
+# Only what the tests need goes in. The image is public, so nothing else can slip in.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!playwright.config.ts
+!src
+!tests
+**/.env*
+**/.DS_Store

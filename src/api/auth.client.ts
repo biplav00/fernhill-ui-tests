@@ -3,14 +3,17 @@ import { type NewAccount } from '@data/users';
 import { totp } from '@utils/totp';
 import { resetLink } from './mail.client';
 
-type Credentials = Pick<NewAccount, 'email' | 'password'>;
+type Credentials = Pick<NewAccount, 'email' | 'password'> & { code?: string };
 
 /** Returns the response unchecked, so a test can also expect a refusal. */
 export const signUp = (request: APIRequestContext, account: NewAccount) =>
   request.post('/api/auth/signup', { data: account });
 
-export const requestToken = (request: APIRequestContext, { email, password }: Credentials) =>
-  request.post('/api/auth/token', { data: { email, password } });
+export const requestToken = (request: APIRequestContext, { email, password, code }: Credentials) =>
+  request.post('/api/auth/token', { data: { email, password, code } });
+
+export const startTwoFactorSetup = (request: APIRequestContext, token: string) =>
+  request.post('/api/auth/2fa/setup', { headers: { authorization: `Bearer ${token}` } });
 
 /** Turns on two-factor login through the API, for a user who did not have it from the start. */
 export async function enableTwoFactor(request: APIRequestContext, account: NewAccount) {

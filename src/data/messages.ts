@@ -6,6 +6,11 @@ export const loginMessages = {
   tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
 };
 
+export const twoFactorStatus = {
+  on: 'On. You need a code each time you log in.',
+  off: 'Off. Turn it on to ask for a code from an authenticator app at login.',
+};
+
 export const pretendIdMessages = {
   otherBrowser: 'The sign-in did not start in this browser. Try again.',
   cancelled: 'Sign-in was cancelled.',

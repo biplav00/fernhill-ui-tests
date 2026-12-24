@@ -5,5 +5,10 @@ import { type NewAccount } from '@data/users';
 export const signUp = (request: APIRequestContext, account: NewAccount) =>
   request.post('/api/auth/signup', { data: account });
 
-export const requestToken = (request: APIRequestContext, { email, password }: NewAccount) =>
-  request.post('/api/auth/token', { data: { email, password } });
+type Credentials = Pick<NewAccount, 'email' | 'password'> & { code?: string };
+
+export const requestToken = (request: APIRequestContext, { email, password, code }: Credentials) =>
+  request.post('/api/auth/token', { data: { email, password, code } });
+
+export const startTwoFactorSetup = (request: APIRequestContext, token: string) =>
+  request.post('/api/auth/2fa/setup', { headers: { authorization: `Bearer ${token}` } });

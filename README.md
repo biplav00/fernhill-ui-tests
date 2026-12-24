@@ -69,4 +69,5 @@ Test names start with the ID of their test case, such as `TC-001`.
 
 - [Login](docs/test-cases/auth/login.md)
 - [Sign-up](docs/test-cases/auth/signup.md)
+- [Two-factor setup](docs/test-cases/account/two-factor.md)
 - [Help](docs/test-cases/shop/help.md)

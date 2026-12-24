@@ -6,6 +6,11 @@ export const loginMessages = {
   tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
 };
 
+export const twoFactorStatus = {
+  on: 'On. You need a code each time you log in.',
+  off: 'Off. Turn it on to ask for a code from an authenticator app at login.',
+};
+
 export const signupMessages = {
   emailTaken: 'An account with this email already exists.',
   invalidLink: 'This link has expired or was already used.',

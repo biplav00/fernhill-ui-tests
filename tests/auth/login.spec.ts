@@ -1,3 +1,4 @@
+import { requestToken } from '@api/auth.client';
 import { loginMessages } from '@data/messages';
 import { unregisteredEmail } from '@data/users';
 import { expect, test } from '@fixtures';
@@ -218,5 +219,20 @@ test.describe('Login', { tag: '@auth' }, () => {
     await expect(header.loginLink).toBeVisible();
     await loginPage.submit.click();
     await expect(header.userLink(user.name)).toBeVisible();
+  });
+
+  test('TC-022 API token login requires the two-factor code @regression', async ({ request, twoFactorUser }) => {
+    const refused = await requestToken(request, twoFactorUser);
+
+    expect(refused.status()).toBe(401);
+  });
+
+  test('TC-103 login is blocked after 5 wrong two-factor codes @regression', async ({ request, twoFactorUser }) => {
+    const wrong = { ...twoFactorUser, code: wrongTotp(twoFactorUser.totpSecret) };
+    for (let i = 0; i < 5; i++) expect((await requestToken(request, wrong)).status()).toBe(401);
+
+    const blocked = await requestToken(request, { ...twoFactorUser, code: totp(twoFactorUser.totpSecret) });
+
+    expect(blocked.status()).toBe(429);
   });
 });

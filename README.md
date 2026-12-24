@@ -33,7 +33,7 @@ Each `test.describe` has a tag for its shop area, such as `@auth`. P0 titles end
 
 | Level | Tests | Runs in CI |
 |---|---|---|
-| Smoke | `@smoke` (P0) | Every pull request, plus the tests the change can affect |
+| Smoke | `@smoke` (P0) | Every pull request that is not docs-only, plus the tests the change can affect |
 | Sanity | `@smoke` and the chosen areas, such as `@auth` | By hand, or when called with a list of areas |
 | Regression | `@smoke` and `@regression` (P0 and P1) | Every merge to `main` |
 | Full | Every test, including untagged P2 tests | Nightly, against the newest shop code |

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Picks the tests for a CI run and how many machines to use.
-# Usage: pick-tests.sh <smoke|sanity|changed|regression|full> [area tags without the @, such as auth,checkout]
+# Usage: pick-tests.sh <none|smoke|sanity|changed|regression|full> [area tags without the @, such as auth,checkout]
 # Prints "grep=" and "shards=" lines for GITHUB_OUTPUT.
 set -euo pipefail
 
@@ -12,6 +12,7 @@ max_shards=8
 
 everything='.*'
 case $suite in
+  none) ;;
   smoke) grep='@smoke' ;;
   regression) grep='@smoke|@regression' ;;
   full) grep=$everything ;;
@@ -24,8 +25,11 @@ case $suite in
     done
     ;;
   changed)
+    code=$(git diff --name-only "$base...HEAD" | grep -vE '^docs/|\.md$' || true)
+    if [[ -z $code ]]; then
+      suite=none
     # Playwright follows imports, so it cannot see the effect of config, dependency or workflow changes.
-    if git diff --name-only "$base...HEAD" | grep -qvE '^(tests|src|docs)/|\.md$'; then
+    elif grep -qvE '^(tests|src)/' <<< "$code"; then
       grep=$everything
     else
       files=$(npx playwright test --only-changed="$base" --pass-with-no-tests --list --reporter=json | jq -r '.suites[].file')
@@ -35,6 +39,12 @@ case $suite in
     ;;
   *) echo "Unknown suite: '$suite'" >&2; exit 1 ;;
 esac
+
+if [[ $suite == none ]]; then
+  echo "No tests needed" >&2
+  echo "shards=[]"
+  exit
+fi
 
 count=$(npx playwright test --grep "$grep" --list --reporter=json | jq '[.. | .specs? // empty | length] | add')
 shards=$(( (count + tests_per_shard - 1) / tests_per_shard ))

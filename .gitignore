@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Playwright output and saved logins
+playwright-report/
+blob-report/
+test-results/
+playwright/.auth/
+
+# Personal Claude and bstack files
+CLAUDE.local.md
+.bstack/
+.claude/settings.local.json
+.claude/rules/bstack-learned.md
+.claude/playbooks/
+
+# Caches and system files
+.eslintcache
+*.log
+.DS_Store

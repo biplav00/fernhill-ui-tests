@@ -12,7 +12,7 @@ Playwright and TypeScript UI tests for Fernhill Hardware, a local practice shop.
    npx playwright install chromium
    ```
 
-To test a shop at another address, set `BASE_URL`.
+To test a shop at another address, set `BASE_URL`. Sign-up tests read emails from the shop's inbox at http://localhost:8025. Set `MAIL_URL` if it is elsewhere. They open the link from the email, which the shop always addresses to http://localhost:8080.
 
 ## Commands
 
@@ -68,4 +68,5 @@ Test names start with the ID of their test case, such as `TC-001`.
 ## Test cases
 
 - [Login](docs/test-cases/auth/login.md)
+- [Sign-up](docs/test-cases/auth/signup.md)
 - [Help](docs/test-cases/shop/help.md)

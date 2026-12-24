@@ -5,3 +5,8 @@ export const loginMessages = {
   invalidCode: 'The code is wrong or was already used.',
   tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
 };
+
+export const signupMessages = {
+  emailTaken: 'An account with this email already exists.',
+  invalidLink: 'This link has expired or was already used.',
+};

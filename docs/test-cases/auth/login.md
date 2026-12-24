@@ -28,4 +28,4 @@ Approved 2026-12-24. Tests: `tests/auth/login.spec.ts`. Steps start on `/login` 
 | TC-022 | API token login requires the two-factor code                      | P1       | API    | Later                            | Two-factor user                         | POST `/api/auth/token` without a code                      | No token is returned                                                                                    |
 | TC-023 | Login works again after the block ends                            | P2       | Manual | No: needs a real one-minute wait | User blocked as in TC-011               | Wait one minute, log in                                    | Logged in                                                                                               |
 
-Out of scope: sign-up, password reset, "Continue with Pretend ID", German and Arabic text, accessibility.
+Out of scope: sign-up (see [Sign-up](signup.md)), password reset, "Continue with Pretend ID", German and Arabic text, accessibility.

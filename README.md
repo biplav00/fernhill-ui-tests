@@ -39,6 +39,8 @@ Each `test.describe` has a tag for its shop area, such as `@auth`. P0 titles end
 | Regression | `@smoke` and `@regression` (P0 and P1)         | Every merge to `main`                                                          |
 | Full       | Every test, including untagged P2 tests        | Nightly, against the newest shop code                                          |
 
+On a pull request, a changed page object runs its area: `src/pages/auth/` runs `@auth`. Changed shared code runs every spec that imports it.
+
 To start any level by hand, open Actions > UI tests > Run workflow. CI adds a machine for every 100 tests, up to 8.
 
 ## Layout

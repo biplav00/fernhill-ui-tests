@@ -11,6 +11,12 @@ tests_per_shard=100
 max_shards=8
 
 everything='.*'
+
+add_area() {
+  grep -rqE "@$1\b" tests || echo "::warning::No tests are tagged @$1 yet. Only smoke tests cover it." >&2
+  grep+="|@$1\b"
+}
+
 case $suite in
   none) ;;
   smoke) grep='@smoke' ;;
@@ -19,10 +25,7 @@ case $suite in
   sanity)
     [[ $areas =~ ^[a-z]+(,[a-z]+)*$ ]] || { echo "sanity needs areas, such as auth,checkout. Got: '$areas'" >&2; exit 1; }
     grep='@smoke'
-    for area in ${areas//,/ }; do
-      grep -rqE "@$area\b" tests || echo "::warning::No tests are tagged @$area yet. Only smoke tests cover it." >&2
-      grep+="|@$area\b"
-    done
+    for area in ${areas//,/ }; do add_area "$area"; done
     ;;
   changed)
     code=$(git diff --name-only "$base...HEAD" | grep -vE '^docs/|\.md$' || true)
@@ -31,6 +34,11 @@ case $suite in
     # Playwright follows imports, so it cannot see the effect of config, dependency or workflow changes.
     elif grep -qvE '^(tests|src)/' <<< "$code"; then
       grep=$everything
+    # The fixtures import every page object, so following imports would pick every spec. Use the page's area instead.
+    elif ! grep -qvE '^(tests/.+\.spec\.ts|src/pages/[a-z]+/.+)$' <<< "$code"; then
+      grep='@smoke'
+      for spec in $(sed -n 's#^tests/##p' <<< "$code"); do grep+="| ${spec//./\\.}"; done
+      for area in $(sed -nE 's#^src/pages/([a-z]+)/.*#\1#p' <<< "$code" | sort -u); do add_area "$area"; done
     else
       files=$(npx playwright test --only-changed="$base" --pass-with-no-tests --list --reporter=json | jq -r '.suites[].file')
       grep='@smoke'

@@ -23,6 +23,7 @@ To test a shop at another address, set `BASE_URL`.
 | Run one file | `npx playwright test tests/auth/login.spec.ts` |
 | Open the last report | `npx playwright show-report` |
 | Lint | `npx eslint tests src` |
+| Format | `npx prettier --write .` |
 | Check types | `npx tsc` |
 
 Each test creates its own user through the shop's Lab API. These users stay until the Lab is reset, so only run the tests against a practice copy of the shop.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Picks the tests for a CI run and how many machines to use.
-# Usage: pick-tests.sh <none|smoke|sanity|changed|regression|full> [area tags without the @, such as auth,checkout]
+# Usage: pick-tests.sh <smoke|sanity|changed|regression|full> [area tags without the @, such as auth,checkout]
 # Prints "grep=" and "shards=" lines for GITHUB_OUTPUT.
 set -euo pipefail
 
@@ -18,7 +18,6 @@ add_area() {
 }
 
 case $suite in
-  none) ;;
   smoke) grep='@smoke' ;;
   regression) grep='@smoke|@regression' ;;
   full) grep=$everything ;;

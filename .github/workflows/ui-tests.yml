@@ -1,7 +1,7 @@
 name: UI tests
 
 # Pull request: smoke tests, plus every test the change can affect. Nothing for docs-only changes.
-# Merge to main: regression. Nightly: every test against the shop's newest code.
+# Merge to main: every test, because a pass publishes the test image. Nightly: every test against the shop's newest code.
 # The shop's repo and manual runs choose their own suite.
 on:
   pull_request:
@@ -69,7 +69,7 @@ jobs:
       - id: pick
         env:
           # Inputs come first: in a called run, the event is the shop's.
-          SUITE: ${{ inputs.suite || (github.event_name == 'pull_request' && 'changed') || (github.event_name == 'push' && 'regression') || 'full' }}
+          SUITE: ${{ inputs.suite || (github.event_name == 'pull_request' && 'changed') || 'full' }}
           AREAS: ${{ inputs.areas }}
         run: .github/scripts/pick-tests.sh "$SUITE" "$AREAS" >> "$GITHUB_OUTPUT"
 

@@ -99,11 +99,17 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - name: Start the shop and install the browser
+        # Compose pulls and builds one after the other, so run them side by side. No --with-deps:
+        # the runner has the browser's libraries, and apt would only add fonts.
         run: |
-          docker compose -f shop/compose.yaml up --build --wait &
-          shop=$!
-          npx playwright install --with-deps --only-shell chromium
-          wait $shop
+          docker compose -f shop/compose.yaml pull --quiet --ignore-buildable &
+          pull=$!
+          docker compose -f shop/compose.yaml build &
+          build=$!
+          npx playwright install --only-shell chromium
+          wait $pull
+          wait $build
+          docker compose -f shop/compose.yaml up --wait
       - env:
           GREP: ${{ needs.plan.outputs.grep }}
         run: npx playwright test --grep "$GREP" --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=blob,list

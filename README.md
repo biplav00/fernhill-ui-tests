@@ -30,7 +30,7 @@ Each test creates its own user through the shop's Lab API. These users stay unti
 
 ## Run with Docker
 
-Every merge to `main` publishes the tests and their browser as `ghcr.io/biplav00/fernhill-ui-tests`, tagged `latest` and with the commit. On Linux, with the shop running:
+Every merge to `main` whose UI tests pass publishes the tests and their browser as `ghcr.io/biplav00/fernhill-ui-tests`, tagged `latest` and with the commit. On Linux, with the shop running:
 
 ```
 docker run --rm --network host --ipc=host \

@@ -2,7 +2,7 @@ name: UI tests
 
 # Pull request: smoke tests, plus every test the change can affect. Nothing for docs-only changes.
 # Merge to main: every test, because a pass publishes the test image. Nightly: every test against the shop's newest code.
-# The shop's repo and manual runs choose their own suite.
+# Manual runs choose their own suite. The shop's repo runs these tests from the image that image.yml publishes.
 on:
   pull_request:
     branches: [main]
@@ -11,20 +11,6 @@ on:
     paths-ignore: ['docs/**', '**.md']
   schedule:
     - cron: '30 20 * * *' # UTC
-  workflow_call:
-    inputs:
-      suite:
-        description: none, smoke, sanity, regression or full
-        type: string
-        required: true
-      areas:
-        description: Areas for the sanity suite, such as auth,checkout
-        type: string
-        default: ''
-      shop-ref:
-        description: Shop tag, branch or commit to test
-        type: string
-        required: true
   workflow_dispatch:
     inputs:
       suite:
@@ -56,10 +42,8 @@ jobs:
       grep: ${{ steps.pick.outputs.grep }}
       shards: ${{ steps.pick.outputs.shards }}
     steps:
-      # Named because a run called from the shop's repo would check out the shop here.
       - uses: actions/checkout@v7
         with:
-          repository: biplav00/fernhill-ui-tests
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
@@ -68,7 +52,6 @@ jobs:
       - run: npm ci
       - id: pick
         env:
-          # Inputs come first: in a called run, the event is the shop's.
           SUITE: ${{ inputs.suite || (github.event_name == 'pull_request' && 'changed') || 'full' }}
           AREAS: ${{ inputs.areas }}
         run: .github/scripts/pick-tests.sh "$SUITE" "$AREAS" >> "$GITHUB_OUTPUT"
@@ -85,8 +68,6 @@ jobs:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          repository: biplav00/fernhill-ui-tests
       - uses: actions/checkout@v7
         with:
           repository: biplav00/testsite
@@ -143,8 +124,6 @@ jobs:
       # The report steps run only when several machines each wrote a part of the report.
       - if: ${{ contains(needs.plan.outputs.shards, ',') }}
         uses: actions/checkout@v7
-        with:
-          repository: biplav00/fernhill-ui-tests
       - if: ${{ contains(needs.plan.outputs.shards, ',') }}
         uses: actions/setup-node@v7
         with:

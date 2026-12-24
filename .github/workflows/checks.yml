@@ -1,6 +1,5 @@
 name: Checks
 
-# Code checks for this repo only. The shop's repo calls ui-tests.yml, never this file.
 on:
   pull_request:
     branches: [main]

@@ -1,6 +1,6 @@
 name: UI tests
 
-# Pull request: smoke tests, plus every test the change can affect.
+# Pull request: smoke tests, plus every test the change can affect. Nothing for docs-only changes.
 # Merge to main: regression. Nightly: every test against the shop's newest code.
 # The shop's repo and manual runs choose their own suite.
 on:
@@ -8,12 +8,13 @@ on:
     branches: [main]
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**.md']
   schedule:
     - cron: '30 20 * * *' # UTC
   workflow_call:
     inputs:
       suite:
-        description: smoke, sanity, regression or full
+        description: none, smoke, sanity, regression or full
         type: string
         required: true
       areas:
@@ -48,7 +49,7 @@ permissions:
 
 jobs:
   plan:
-    name: Lint, types and test selection
+    name: Checks and test selection
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -65,8 +66,9 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npx eslint tests src
-      - run: npx tsc
+      # Only for changes to this repo. Shop, nightly and manual runs use code that was already checked.
+      - if: ${{ !inputs.suite && github.event_name != 'schedule' }}
+        run: npx eslint tests src && npx tsc
       - id: pick
         env:
           # Inputs come first: in a called run, the event is the shop's.
@@ -77,6 +79,7 @@ jobs:
   test:
     name: Tests (${{ matrix.shard }} of ${{ strategy.job-total }})
     needs: plan
+    if: ${{ needs.plan.outputs.shards != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -98,9 +101,12 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
-      - run: docker compose up --build --wait
-        working-directory: shop
-      - run: npx playwright install --with-deps chromium
+      - name: Start the shop and install the browser
+        run: |
+          docker compose -f shop/compose.yaml up --build --wait &
+          shop=$!
+          npx playwright install --with-deps --only-shell chromium
+          wait $shop
       - env:
           GREP: ${{ needs.plan.outputs.grep }}
         run: npx playwright test --grep "$GREP" --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=blob,list
@@ -123,31 +129,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - if: ${{ needs.plan.result != 'success' || needs.test.result != 'success' }}
-        run: exit 1
-      - if: always()
+      - if: ${{ needs.test.result != 'skipped' }}
         uses: actions/checkout@v7
         with:
           repository: biplav00/fernhill-ui-tests
-      - if: always()
+      - if: ${{ needs.test.result != 'skipped' }}
         uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
-      - if: always()
+      - if: ${{ needs.test.result != 'skipped' }}
         run: npm ci
-      - if: always()
+      - if: ${{ needs.test.result != 'skipped' }}
         uses: actions/download-artifact@v8
         with:
           pattern: blob-report-*
           path: blob-reports
           merge-multiple: true
-      - if: ${{ always() && hashFiles('blob-reports/*.zip') != '' }}
+      - if: ${{ hashFiles('blob-reports/*.zip') != '' }}
         run: npx playwright merge-reports --reporter=html blob-reports
-      - if: always()
+      - if: ${{ needs.test.result != 'skipped' }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 14
+      # Tests are skipped on purpose only when the plan worked and picked none.
+      - if: ${{ always() && (needs.plan.result != 'success' || (needs.test.result != 'success' && needs.test.result != 'skipped')) }}
+        run: exit 1

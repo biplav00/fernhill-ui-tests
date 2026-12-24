@@ -18,6 +18,9 @@ export class LoginPage {
   get submit() {
     return this.main.getByRole('button', { name: 'Log in' });
   }
+  get forgotLink() {
+    return this.main.getByRole('link', { name: 'Forgot your password?' });
+  }
   get signupLink() {
     return this.main.getByRole('link', { name: 'Sign up' });
   }

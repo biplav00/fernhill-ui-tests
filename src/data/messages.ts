@@ -6,6 +6,11 @@ export const loginMessages = {
   tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
 };
 
+export const resetMessages = {
+  linkSent: 'If that address has an account, we sent it a link.',
+  invalidLink: 'This link has expired or was already used.',
+};
+
 export const signupMessages = {
   emailTaken: 'An account with this email already exists.',
   invalidLink: 'This link has expired or was already used.',

@@ -3,12 +3,24 @@ import { type Page } from '@playwright/test';
 export class LoginPage {
   constructor(private readonly page: Page) {}
 
-  private get main() { return this.page.getByRole('main'); }
-  get email() { return this.main.getByLabel('Email'); }
-  get password() { return this.main.getByLabel('Password'); }
-  get code() { return this.main.getByLabel('Two-factor code'); }
-  get submit() { return this.main.getByRole('button', { name: 'Log in' }); }
-  get error() { return this.main.getByRole('alert'); }
+  private get main() {
+    return this.page.getByRole('main');
+  }
+  get email() {
+    return this.main.getByLabel('Email');
+  }
+  get password() {
+    return this.main.getByLabel('Password');
+  }
+  get code() {
+    return this.main.getByLabel('Two-factor code');
+  }
+  get submit() {
+    return this.main.getByRole('button', { name: 'Log in' });
+  }
+  get error() {
+    return this.main.getByRole('alert');
+  }
 
   async goto(next?: string) {
     await this.page.goto(next ? `/login?next=${encodeURIComponent(next)}` : '/login');

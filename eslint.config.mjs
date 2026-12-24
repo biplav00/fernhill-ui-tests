@@ -24,11 +24,25 @@ export default [
       'playwright/require-top-level-describe': 'error',
       'playwright/no-nth-methods': 'warn',
       'no-console': 'error',
-      'no-restricted-syntax': ['error',
-        { selector: "Program > ExpressionStatement > CallExpression[callee.object.name='test'][callee.property.name='describe'][arguments.1.properties.0.key.name!='tag']", message: "Add the shop area as a tag, such as { tag: '@auth' }. CI uses it to pick tests." },
-        { selector: "CallExpression[callee.property.name='getByText']", message: 'Use getByRole, getByLabel or getByTestId. Check text with toHaveText.' },
-        { selector: "CallExpression[callee.property.name='locator']", message: 'No CSS or XPath. Use getByRole, getByLabel or getByTestId.' },
-        { selector: "CallExpression[callee.property.name=/^is(Visible|Hidden|Enabled|Disabled|Checked|Editable)$/]", message: 'This checks once and does not wait. Use expect(locator) in the test.' },
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "Program > ExpressionStatement > CallExpression[callee.object.name='test'][callee.property.name='describe'][arguments.1.properties.0.key.name!='tag']",
+          message: "Add the shop area as a tag, such as { tag: '@auth' }. CI uses it to pick tests.",
+        },
+        {
+          selector: "CallExpression[callee.property.name='getByText']",
+          message: 'Use getByRole, getByLabel or getByTestId. Check text with toHaveText.',
+        },
+        {
+          selector: "CallExpression[callee.property.name='locator']",
+          message: 'No CSS or XPath. Use getByRole, getByLabel or getByTestId.',
+        },
+        {
+          selector: 'CallExpression[callee.property.name=/^is(Visible|Hidden|Enabled|Disabled|Checked|Editable)$/]',
+          message: 'This checks once and does not wait. Use expect(locator) in the test.',
+        },
       ],
     },
   },

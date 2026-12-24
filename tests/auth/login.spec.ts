@@ -65,7 +65,11 @@ test.describe('Login', { tag: '@auth' }, () => {
     await expect(header.loginLink).toBeVisible();
   });
 
-  test('TC-007 user cannot log in before confirming their email @regression', async ({ loginPage, header, unconfirmedUser }) => {
+  test('TC-007 user cannot log in before confirming their email @regression', async ({
+    loginPage,
+    header,
+    unconfirmedUser,
+  }) => {
     await loginPage.goto();
 
     await loginPage.login(unconfirmedUser.email, unconfirmedUser.password);
@@ -74,7 +78,11 @@ test.describe('Login', { tag: '@auth' }, () => {
     await expect(header.loginLink).toBeVisible();
   });
 
-  test('TC-008 login asks for a code when two-factor is on @regression', async ({ loginPage, header, twoFactorUser }) => {
+  test('TC-008 login asks for a code when two-factor is on @regression', async ({
+    loginPage,
+    header,
+    twoFactorUser,
+  }) => {
     await loginPage.goto();
 
     await loginPage.login(twoFactorUser.email, twoFactorUser.password);
@@ -84,7 +92,12 @@ test.describe('Login', { tag: '@auth' }, () => {
     await expect(header.loginLink).toBeVisible();
   });
 
-  test('TC-009 user can log in with a valid two-factor code @regression', async ({ page, loginPage, header, twoFactorUser }) => {
+  test('TC-009 user can log in with a valid two-factor code @regression', async ({
+    page,
+    loginPage,
+    header,
+    twoFactorUser,
+  }) => {
     await loginPage.goto();
     await loginPage.login(twoFactorUser.email, twoFactorUser.password);
 
@@ -124,7 +137,12 @@ test.describe('Login', { tag: '@auth' }, () => {
     await expect(header.userLink(user.name)).toBeVisible();
   });
 
-  test('TC-013 user returns to the page they wanted after login @regression', async ({ page, loginPage, accountPage, user }) => {
+  test('TC-013 user returns to the page they wanted after login @regression', async ({
+    page,
+    loginPage,
+    accountPage,
+    user,
+  }) => {
     await accountPage.goto();
     await accountPage.loginLink.click();
 
@@ -185,7 +203,12 @@ test.describe('Login', { tag: '@auth' }, () => {
     await expect(header.userLink(user.name)).toBeVisible();
   });
 
-  test('TC-019 login shows an error when the server fails and can be tried again', async ({ page, loginPage, header, user }) => {
+  test('TC-019 login shows an error when the server fails and can be tried again', async ({
+    page,
+    loginPage,
+    header,
+    user,
+  }) => {
     await page.route('**/api/auth/login', (route) => route.fulfill({ status: 500 }), { times: 1 });
     await loginPage.goto();
 

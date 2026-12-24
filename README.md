@@ -16,14 +16,15 @@ To test a shop at another address, set `BASE_URL`.
 
 ## Commands
 
-| Task | Command |
-|---|---|
-| Run all tests | `npx playwright test` |
-| Run smoke tests | `npx playwright test --grep @smoke` |
-| Run one file | `npx playwright test tests/auth/login.spec.ts` |
-| Open the last report | `npx playwright show-report` |
-| Lint | `npx eslint tests src` |
-| Check types | `npx tsc` |
+| Task                 | Command                                        |
+| -------------------- | ---------------------------------------------- |
+| Run all tests        | `npx playwright test`                          |
+| Run smoke tests      | `npx playwright test --grep @smoke`            |
+| Run one file         | `npx playwright test tests/auth/login.spec.ts` |
+| Open the last report | `npx playwright show-report`                   |
+| Lint                 | `npx eslint tests src`                         |
+| Format               | `npx prettier --write .`                       |
+| Check types          | `npx tsc`                                      |
 
 Each test creates its own user through the shop's Lab API. These users stay until the Lab is reset, so only run the tests against a practice copy of the shop.
 
@@ -31,22 +32,22 @@ Each test creates its own user through the shop's Lab API. These users stay unti
 
 Each `test.describe` has a tag for its shop area, such as `@auth`. P0 titles end with `@smoke`, P1 titles with `@regression`, and P2 titles have no tag.
 
-| Level | Tests | Runs in CI |
-|---|---|---|
-| Smoke | `@smoke` (P0) | Every pull request that is not docs-only, plus the tests the change can affect |
-| Sanity | `@smoke` and the chosen areas, such as `@auth` | By hand, or when called with a list of areas |
-| Regression | `@smoke` and `@regression` (P0 and P1) | Every merge to `main` |
-| Full | Every test, including untagged P2 tests | Nightly, against the newest shop code |
+| Level      | Tests                                          | Runs in CI                                                                     |
+| ---------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| Smoke      | `@smoke` (P0)                                  | Every pull request that is not docs-only, plus the tests the change can affect |
+| Sanity     | `@smoke` and the chosen areas, such as `@auth` | By hand, or when called with a list of areas                                   |
+| Regression | `@smoke` and `@regression` (P0 and P1)         | Every merge to `main`                                                          |
+| Full       | Every test, including untagged P2 tests        | Nightly, against the newest shop code                                          |
 
 To start any level by hand, open Actions > UI tests > Run workflow. CI adds a machine for every 100 tests, up to 8.
 
 ## Layout
 
-| Folder | Contents |
-|---|---|
-| `docs/test-cases/` | Test cases, by shop area |
-| `tests/` | Spec files, by shop area |
-| `src/` | Page objects, components, fixtures, API clients, test data and helpers |
+| Folder             | Contents                                                               |
+| ------------------ | ---------------------------------------------------------------------- |
+| `docs/test-cases/` | Test cases, by shop area                                               |
+| `tests/`           | Spec files, by shop area                                               |
+| `src/`             | Page objects, components, fixtures, API clients, test data and helpers |
 
 Test names start with the ID of their test case, such as `TC-001`.
 

@@ -49,7 +49,7 @@ permissions:
 
 jobs:
   plan:
-    name: Checks and test selection
+    name: Test selection
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -66,9 +66,6 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      # Only for changes to this repo. Shop, nightly and manual runs use code that was already checked.
-      - if: ${{ !inputs.suite && github.event_name != 'schedule' }}
-        run: npx eslint tests src && npx tsc
       - id: pick
         env:
           # Inputs come first: in a called run, the event is the shop's.

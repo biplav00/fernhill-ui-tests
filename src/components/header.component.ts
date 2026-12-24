@@ -6,6 +6,12 @@ export class HeaderComponent {
   private get nav() {
     return this.page.getByRole('navigation', { name: 'Account' });
   }
+  private get mainNav() {
+    return this.page.getByRole('navigation', { name: 'Main' });
+  }
+  get helpLink() {
+    return this.mainNav.getByRole('link', { name: 'Help' });
+  }
   get loginLink() {
     return this.nav.getByRole('link', { name: 'Log in' });
   }

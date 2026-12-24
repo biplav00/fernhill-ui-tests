@@ -68,3 +68,4 @@ Test names start with the ID of their test case, such as `TC-001`.
 ## Test cases
 
 - [Login](docs/test-cases/auth/login.md)
+- [Help](docs/test-cases/shop/help.md)

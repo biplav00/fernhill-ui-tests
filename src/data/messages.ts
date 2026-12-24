@@ -14,6 +14,11 @@ export const pretendIdMessages = {
   twoFactor: 'This account uses two-factor login. Log in with your password.',
 };
 
+export const resetMessages = {
+  linkSent: 'If that address has an account, we sent it a link.',
+  invalidLink: 'This link has expired or was already used.',
+};
+
 export const signupMessages = {
   emailTaken: 'An account with this email already exists.',
   invalidLink: 'This link has expired or was already used.',

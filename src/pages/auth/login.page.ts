@@ -21,6 +21,9 @@ export class LoginPage {
   get pretendIdLink() {
     return this.main.getByRole('link', { name: 'Continue with Pretend ID' });
   }
+  get forgotLink() {
+    return this.main.getByRole('link', { name: 'Forgot your password?' });
+  }
   get signupLink() {
     return this.main.getByRole('link', { name: 'Sign up' });
   }

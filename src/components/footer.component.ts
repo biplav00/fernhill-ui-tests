@@ -9,4 +9,7 @@ export class FooterComponent {
   get helpLink() {
     return this.nav.getByRole('link', { name: 'Help' });
   }
+  get currency() {
+    return this.page.getByRole('contentinfo').getByLabel('Currency');
+  }
 }

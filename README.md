@@ -26,7 +26,7 @@ To test a shop at another address, set `BASE_URL`. Sign-up tests read emails fro
 | Format               | `npx prettier --write .`                       |
 | Check types          | `npx tsc`                                      |
 
-Each test creates its own user through the shop's Lab API. These users stay until the Lab is reset, so only run the tests against a practice copy of the shop.
+Tests create their own users and products through the shop's Lab API. The products are deleted after each test. The users stay until the Lab is reset, so only run the tests against a practice copy of the shop.
 
 ## Run with Docker
 
@@ -73,3 +73,4 @@ Test names start with the ID of their test case, such as `TC-001`.
 - [Pretend ID sign-in](docs/test-cases/auth/pretend-id.md)
 - [Password reset](docs/test-cases/auth/password-reset.md)
 - [Help](docs/test-cases/shop/help.md)
+- [Home](docs/test-cases/shop/home.md)
